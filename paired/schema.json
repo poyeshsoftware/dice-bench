@@ -1,0 +1,86 @@
+{
+  "encoding": "UTF-8",
+  "separator": ",",
+  "faces": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "obscured"
+  ],
+  "tables": {
+    "views.csv": {
+      "key": [
+        "group",
+        "view"
+      ],
+      "columns": {
+        "split": "partition train/valid/test",
+        "group": "scene ID, never a feature",
+        "seed_left": "left RNG seed, never a feature",
+        "seed_right": "right RNG seed, never a feature",
+        "view": "A or B",
+        "background": "three RGB bytes separated by spaces",
+        "covered": "minus one visible, zero covered left, one covered right",
+        "left": "left face",
+        "right": "right face",
+        "image": "relative PNG path",
+        "support": "relative binary silhouette PNG path",
+        "sha256": "hex SHA256 of image",
+        "support_sha256": "hex SHA256 of support"
+      }
+    },
+    "predictions.csv": {
+      "key": [
+        "model",
+        "group",
+        "view"
+      ],
+      "columns": {
+        "model": "background, original or balanced",
+        "group": "test scene ID",
+        "view": "A or B",
+        "left": "left truth",
+        "right": "right truth",
+        "pred_left": "left predicted face",
+        "pred_right": "right predicted face",
+        "score": "minimum top label score, 1 sentinel for background",
+        "cutoff": "threshold applied inclusively",
+        "decision": "right, wrong or reject"
+      }
+    },
+    "validation.csv": {
+      "key": [
+        "threshold"
+      ],
+      "columns": {
+        "threshold": "minimum accepted score",
+        "cost": "four times wrong plus rejected",
+        "wrong": "accepted errors",
+        "reject": "refusals",
+        "right": "accepted correct"
+      }
+    },
+    "sample.csv": {
+      "key": [
+        "model",
+        "group",
+        "view"
+      ],
+      "columns": {
+        "model": "background, original or balanced",
+        "group": "test scene ID",
+        "view": "A or B",
+        "left": "left truth",
+        "right": "right truth",
+        "pred_left": "left predicted face",
+        "pred_right": "right predicted face",
+        "score": "minimum top label score, 1 sentinel for background",
+        "cutoff": "threshold applied inclusively",
+        "decision": "right, wrong or reject"
+      }
+    }
+  }
+}

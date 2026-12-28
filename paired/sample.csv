@@ -1,0 +1,13 @@
+model,group,view,left,right,pred_left,pred_right,score,cutoff,decision
+original,test-0000,A,1,1,1,1,0.9697147011756897,0.75,right
+original,test-0000,B,1,1,1,1,0.9940782785415649,0.75,right
+original,test-0001,A,2,1,2,1,0.9691335558891296,0.75,right
+original,test-0001,B,2,1,2,1,0.8987205028533936,0.75,right
+original,test-0002,A,3,1,3,1,0.9988294243812561,0.75,right
+original,test-0002,B,3,1,3,1,0.997796893119812,0.75,right
+original,test-0003,A,4,1,4,1,0.9838292002677917,0.75,right
+original,test-0003,B,4,1,4,1,0.9948988556861877,0.75,right
+original,test-0004,A,5,1,5,1,0.9986879229545593,0.75,right
+original,test-0004,B,5,1,5,1,0.9991148114204407,0.75,right
+original,test-0005,A,6,1,6,1,0.9948450326919556,0.75,right
+original,test-0005,B,6,1,6,1,0.9973130822181702,0.75,right

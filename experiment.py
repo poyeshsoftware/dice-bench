@@ -53,7 +53,7 @@ def load(d):
     return data
 
 
-def export(model):
+def export(model, path="reader.onnx"):
     nodes, arrays = [], []
     inp = "features"
     for i, (w, b) in enumerate(zip(model.coefs_, model.intercepts_)):
@@ -80,7 +80,7 @@ def export(model):
     )
     m = h.make_model(graph, opset_imports=[h.make_opsetid("", 17)], ir_version=9)
     onnx.checker.check_model(m)
-    onnx.save(m, "reader.onnx")
+    onnx.save(m, str(path))
 
 
 def evaluate(y, p, score, t):

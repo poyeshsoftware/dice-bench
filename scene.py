@@ -28,7 +28,8 @@ PAIRS = [
 ]
 
 
-def render(split, seed, value):
+def render(split, seed, value, *, background=None, conceal=None, support=None):
+    """Render one die. Optional controls leave the v1 random stream untouched."""
     rng = np.random.default_rng(seed)
     tough = split == "test"
     angle = rng.uniform(-44 if tough else -29, 44 if tough else 29)
@@ -39,7 +40,11 @@ def render(split, seed, value):
     u, v = (X - cx) * c + (Y - cy) * s, (Y - cy) * c - (X - cx) * s
     dist = np.hypot(np.maximum(abs(u) - h + 6, 0), np.maximum(abs(v) - h + 6, 0))
     die = dist <= 6
-    base = np.asarray(STYLES[split][seed % len(STYLES[split])])
+    base = np.asarray(
+        STYLES[split][seed % len(STYLES[split])] if background is None else background
+    )
+    if support is not None:
+        support[:] = die
     noise = rng.normal(0, 7 if tough else 4, (N, N))
     surface = noise + np.sin(0.36 * X + 0.09 * Y) * 3 + 0.04 * Y
     rgb = base[None, None, :] + surface[:, :, None]
@@ -61,7 +66,7 @@ def render(split, seed, value):
         )
         rgb += (255 - rgb) * (amount * strip[:, :, None])
     # Mask one entire side and center. Underlying value never appears in label files.
-    hidden = seed % 11 == 0
+    hidden = seed % 11 == 0 if conceal is None else bool(conceal)
     if hidden:
         mask = (u < 0.32 * h) & (u > -1.26 * h) & (abs(v) < 1.17 * h)
         rgb[mask] = np.array([151, 103, 63]) + noise[mask, None]

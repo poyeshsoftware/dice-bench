@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Dice error explorer · Compare readers and audit a prediction CSV
+    </title>
+    <meta
+      name="description"
+      content="Change the confidence threshold, compare paired backgrounds, download errors and audit dice predictions in your browser."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="audit.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="../">Paired Dice</a
+        ><a href="https://github.com/poyeshsoftware/dice-bench/tree/main/paired"
+          >Field guide &amp; source</a
+        >
+      </nav>
+      <header>
+        <p class="label">Controlled experiment · Synthetic images</p>
+        <h1>Same roll, different table.</h1>
+        <p>
+          When the reader is uncertain, should it risk a mistake or ask for
+          help? See which mistakes disappear as you raise the cutoff, and which
+          correct answers disappear with them.
+        </p>
+      </header>
+      <figure>
+        <div>
+          <img
+            src="a.png"
+            width="256"
+            height="128"
+            alt="The same two dice on a violet background"
+          /><img
+            src="b.png"
+            width="256"
+            height="128"
+            alt="Second rendering on an olive background"
+          />
+        </div>
+        <figcaption id="caption">
+          test-0129 · The original reader calls the first roll 4 and 4. On olive
+          it calls 4 and 2. Both show 4 and 4.
+        </figcaption>
+      </figure>
+      <section>
+        <h2>Check a batch</h2>
+        <p>
+          Load the published results or open your own
+          <a href="sample.csv" download>CSV in this format</a>. Files stay in
+          this tab. The reader is never retrained here.
+        </p>
+        <div class="line">
+          <button id="sample">Use paired study</button
+          ><button id="v1">Use earlier audit</button
+          ><label
+            >Open local CSV<input type="file" id="file" accept=".csv,text/csv"
+          /></label>
+        </div>
+        <p role="status" id="msg">Loading paired results…</p>
+        <fieldset id="controls" disabled>
+          <legend>Decision settings</legend>
+          <div class="line">
+            <label>Reader<select id="reader"></select></label>
+            <label
+              >Ground truth<select id="part">
+                <option value="visible">Both faces visible</option>
+                <option value="covered">One or more obscured</option>
+                <option value="all">All images</option>
+              </select></label
+            >
+            <label
+              >Minimum score <output id="score" for="slider"></output
+              ><input type="range" min="0" max="1" step="any" id="slider"
+            /></label>
+            <button id="reset">Restore cutoff</button>
+          </div>
+          <p id="note"></p>
+          <div class="scores" aria-live="polite">
+            <div>Right<strong id="right"></strong></div>
+            <div>Wrong<strong id="wrong"></strong></div>
+            <div>Declined<strong id="reject"></strong></div>
+            <div>Coverage<strong id="coverage"></strong></div>
+            <div>Error when accepted<strong id="risk"></strong></div>
+          </div>
+          <p id="pair"></p>
+          <div class="line">
+            <label
+              >Show rows<select id="filter">
+                <option value="wrong">Wrong answers</option>
+                <option value="reject">Declined</option>
+                <option value="right">Right answers</option>
+                <option value="all">All decisions</option>
+              </select></label
+            ><button id="save">Download selected rows</button>
+          </div>
+          <p id="amount"></p>
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Prediction details"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Group</th>
+                  <th>View</th>
+                  <th>Actual</th>
+                  <th>Read</th>
+                  <th>Score</th>
+                  <th>Decision</th>
+                </tr>
+              </thead>
+              <tbody id="results"></tbody>
+            </table>
+          </div>
+          <div class="line">
+            <button id="prev">Previous</button><button id="next">Next</button>
+          </div>
+        </fieldset>
+      </section>
+      <article>
+        <h2>What counts as a mistake?</h2>
+        <p>
+          Only both faces together count. Three and four can change places. Two
+          and five have the same total, but a player cannot use them in the same
+          way. The
+          <a href="https://boardgammon.com/backgammon/rules/"
+            >backgammon rules for playing a roll</a
+          >
+          give a practical reason to compare pairs instead of sums.
+        </p>
+        <p>
+          The score is the smaller of the two face scores. A predicted obscured
+          face always declines. If a reader confidently names two numbers when a
+          face is covered, the answer counts as wrong. An accepted answer at the
+          cutoff counts. Coverage is the share accepted. Error among accepted
+          answers is undefined when the reader accepts none.
+        </p>
+        <h2>Try two questions</h2>
+        <ol>
+          <li>
+            Select the original reader and visible faces. At 0.75 there are 62
+            errors. Raise the cutoff. Which correct calls do you lose, and can a
+            cutoff change the raw pair the network predicted?
+          </li>
+          <li>
+            Restore the original cutoff, then switch to the balanced reader at
+            its own operating point. Wrong calls fall to 41 but so do correct
+            calls, from 307 to 285. Compare how often the raw pair changes
+            across backgrounds. Fewer accepted mistakes alone do not prove a
+            more stable model.
+          </li>
+        </ol>
+        <details>
+          <summary>File limits, assumptions and reuse</summary>
+          <p>
+            Use UTF-8 CSV with a header, at most 20,000 rows and 5 MB. Use
+            simple fields without embedded commas or newlines. Name models and
+            groups using a leading letter or digit followed by letters, digits,
+            periods, underscores or dashes, up to 63 characters. Use A, B, or
+            both, at most once per model and group for each view. Only complete
+            pairs enter the comparison. Both views must have the same ordered
+            truth. Group names must identify the same scene across readers.
+          </p>
+          <p>
+            Faces are 1–6 or obscured. Use decimal scores and one default cutoff
+            per model between 0 and 1. Decisions are recomputed. The older
+            <a href="../audit.csv">audit layout</a> works as single views with a
+            default cutoff of 0.75. Displayed scores are rounded. Downloads
+            preserve numeric precision.
+          </p>
+          <p>
+            These are rendered crops. Camera conditions, hands, board patterns
+            and detection errors need separate tests. IDs encode the answer in
+            this experiment. Keep IDs, seeds and row order out of model
+            features.
+          </p>
+        </details>
+      </article>
+      <footer>
+        Poyesh Software develops Boardgammon and maintains this open experiment.
+        No player data are used. <a href="predictions.csv">Predictions</a> ·
+        <a href="metrics.json">Metrics</a> ·
+        <a
+          href="https://github.com/poyeshsoftware/dice-bench/releases/tag/v1.1.0"
+          >Images and masks</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,5 +1,7 @@
 # Paired Dice · when should a reader abstain?
 
+**Paired background study.** [Audit a CSV](https://poyeshsoftware.github.io/dice-bench/paired/), [read the experiment](paired/) or [download the 2,232 images and 1,116 masks](https://github.com/poyeshsoftware/dice-bench/releases/tag/v1.1.0). Both readers change their answers on some identical rolls. The original model and its results below remain available.
+
 A small, offline ONNX example for testing a surprisingly difficult decision. You need **both** dice to transcribe a roll. If a reader confidently calls a five a three, guessing the other face correctly does little good.
 
 [Explore the held-out decisions](https://poyeshsoftware.github.io/dice-bench/) · [Raw test audit](audit.csv) · [Scene annotations](scenes.csv) · [Weights](reader.onnx) · [Measurement details](metrics.json)
