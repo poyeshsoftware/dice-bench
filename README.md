@@ -45,6 +45,8 @@ for path in sorted(Path("examples").glob("*.png")):
 
 ## Rebuild and challenge the experiment
 
+Use Python 3.12 for the complete environment below. For an inference-only install, use the smaller set above. To explore review costs without training a model, install [Quarto](https://quarto.org/) and render the included report with `quarto render paired/decisions.qmd` after installing the requirements. The report uses Jupyter and the checked-in prediction table.
+
 ```sh
 python -m pip install -r requirements.txt
 python scene.py scenes

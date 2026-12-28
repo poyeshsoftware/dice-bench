@@ -4,3 +4,5 @@ scikit-learn==1.10.0
 onnxruntime==1.32.0
 onnx==1.24.0
 scipy==1.18.1
+# The full rebuild includes the executable Quarto analysis in paired/.
+jupyter==1.1.1
