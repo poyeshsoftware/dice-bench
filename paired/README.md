@@ -110,7 +110,9 @@ The export script compares both floating-point CPU graphs, including each class 
 
 ## When should the reader ask a person?
 
-The [Dash lab](cost_app.py) lets a class set the relative cost of a wrong entry, pick a threshold on validation data and inspect its consequences on a separate test set. It uses precomputed predictions. Nothing is trained in the browser.
+[Open the lab in a browser](https://py.cafe/app/poyeshsoftware/paired-dice-decision-analysis) or run the [Dash source](cost_app.py) locally. The browser copy embeds the validation grid and the 576 balanced model test rows. The first run downloads the Python runtime and may take a moment.
+
+The lab lets a class set the relative cost of a wrong entry, pick a threshold on validation data and inspect its consequences on a separate test set. It uses precomputed predictions. Nothing is trained in the browser.
 
 From this directory, in a fresh Python 3.12 environment, run `python -m pip install 'dash>=3,<5' plotly` and `python cost_app.py`. Open the local address it prints. Keep `validation.csv` and `predictions.csv` in the same folder. The first file holds aggregate counts for 51 cutoffs. The second includes all three models. The lab selects the balanced reader and checks that every scene has two distinct observations with identical ground truth. Reproduce the checks with `python -m unittest test_cost`.
 
