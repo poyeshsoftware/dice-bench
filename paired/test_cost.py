@@ -37,7 +37,7 @@ class Checks(unittest.TestCase):
             )
             self.assertEqual(lab.choose(price)[0], -negative)
             for subset, n in [("covered", 144), ("visible", 432)]:
-                summary, figure, examples = lab.update(price, subset)
+                _summary, figure, _examples = lab.update(price, subset)
                 self.assertEqual(figure.data[1].y[0], minimum)
                 lines = list(
                     csv.DictReader(
