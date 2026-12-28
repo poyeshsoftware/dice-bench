@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>When should a dice reader abstain? · Paired Dice</title>
+  <style>
+    body {
+      margin: 0 auto;
+      padding: 4vw 6vw;
+      max-width: 980px;
+      color: #133438;
+      background: #f6f3eb;
+      font: 18px/1.53 system-ui;
+    }
+    h1 {
+      font: clamp(42px, 6vw, 82px)/1.01 Georgia;
+      max-width: 810px;
+      margin: 24px 0;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      font: 600 14px monospace;
+      letter-spacing: 1px;
+    }
+    a {
+      color: #125d61;
+      text-underline-offset: 4px;
+    }
+    p {
+      max-width: 710px;
+    }
+    section {
+      border-top: 1px solid #264;
+      padding: 24px 0;
+    }
+    #band {
+      display: flex;
+      height: 24px;
+      background: #d7d4cb;
+      margin-top: 24px;
+    }
+    #right {
+      background: #166a57;
+    }
+    #wrong {
+      background: #b44224;
+    }
+    .panels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    figure {
+      margin: 0;
+      max-width: 256px;
+    }
+    img {
+      border-radius: 8px;
+      max-width: 100%;
+    }
+    input {
+      width: 100%;
+      accent-color: #19554b;
+    }
+    figcaption,
+    small {
+      font-size: 15px;
+    }
+    strong {
+      font-variant-numeric: tabular-nums;
+    }
+    output {
+      font: bold 20px monospace;
+    }
+    select {
+      font-size: 1rem;
+      padding: 6px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+    }
+    td,
+    th {
+      text-align: left;
+      border-bottom: 1px solid #babdb4;
+      padding: 8px 0;
+    }
+  </style>
+  <header>
+    FIELD TEST 01
+    <a href="https://github.com/poyeshsoftware/dice-bench"
+      >METHOD &amp; MODEL ↗</a
+    >
+  </header>
+  <main>
+    <h1>When should a dice reader stay quiet?</h1>
+    <p>
+      On these 216 synthetic pairs, a wrong call can carry a higher cost than
+      asking for a second look. Move the cutoff to see which errors survive.
+      Scores are model outputs, not calibrated probabilities.
+    </p>
+    <section>
+      <label for="score">Minimum score on <strong>both</strong> faces </label
+      ><output id="v" for="score">0.750</output
+      ><input type="range" min="0" max="1" step=".001" value=".75" id="score" />
+      <label
+        >Test subset
+        <select id="subset">
+          <option value="">All scenes</option>
+          <option value="1">Glare applied</option>
+          <option value="0">No glare</option>
+        </select></label
+      >
+      <div id="band" aria-hidden="true">
+        <div id="right"></div>
+        <div id="wrong"></div>
+      </div>
+      <p id="results" role="status">
+        Loading the <a href="audit.csv">audit</a>…
+      </p>
+      <small
+        >Green is correct, rust is an error and grey means review. A predicted
+        mask always goes to review. The original validation cutoff was
+        0.750.</small
+      >
+    </section>
+    <div class="panels">
+      <figure>
+        <img
+          src="examples/right.png"
+          alt="Two dice each showing a single pip"
+        />
+        <figcaption>Accepted correctly · 1 and 1</figcaption>
+      </figure>
+      <figure>
+        <img
+          src="examples/wrong.png"
+          alt="A four and five on a board with glare"
+        />
+        <figcaption>
+          Confident error · the five reads as three, even at 0.98
+        </figcaption>
+      </figure>
+      <figure>
+        <img
+          src="examples/reject-masked.png"
+          alt="Part of one die is covered"
+        />
+        <figcaption>Rejected · the model spotted a mask</figcaption>
+      </figure>
+    </div>
+    <p>
+      The ability to decline a prediction matters. The 39 masked pairs have no
+      answer in this experiment. Accepting any of them counts as an error.
+      Switching cutoffs here is an exploration of a known test set.
+    </p>
+    <details>
+      <summary>Inspect the accepted mistakes</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Scene</th>
+            <th>Truth</th>
+            <th>Read</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="errors"></tbody>
+      </table>
+    </details>
+    <p>
+      <a href="audit.csv">Raw decisions</a> ·
+      <a href="scenes.csv">Annotations</a> ·
+      <a href="reader.onnx">ONNX weights</a>
+    </p>
+    <section>
+      <strong>Try a rules check after recognition</strong>
+      <p>
+        Why keep both values instead of adding them? Compare 3–3 with 2–4 in the
+        <a href="https://boardgammon.com/backgammon/rules/">Boardgammon rules</a
+        >. For a different case where recognizing the pieces still leaves a
+        question, try counting legal replies in
+        <a href="https://boardgammon.com/chess/learn/check-mate-stalemate/"
+          >Chess Moment</a
+        >.
+      </p>
+      <small
+        >Original synthetic art and evaluation data © Poyesh Software · CC BY
+        4.0 · No camera or game records used.</small
+      >
+    </section>
+  </main>
+  <script src="audit.js"></script>
+</html>

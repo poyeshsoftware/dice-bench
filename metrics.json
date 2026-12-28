@@ -1,0 +1,97 @@
+{
+  "epochs": 205,
+  "threshold": 0.75,
+  "valid": {
+    "pip_count": {
+      "scenes": 144,
+      "readable": 118,
+      "obscured": 26,
+      "right_before_threshold": 96,
+      "accepted": 139,
+      "accepted_right": 96,
+      "accepted_wrong": 43,
+      "accepted_obscured": 21,
+      "rejected_readable": 0
+    },
+    "model": {
+      "scenes": 144,
+      "readable": 118,
+      "obscured": 26,
+      "right_before_threshold": 113,
+      "accepted": 114,
+      "accepted_right": 112,
+      "accepted_wrong": 2,
+      "accepted_obscured": 0,
+      "rejected_readable": 4
+    },
+    "glare": {
+      "scenes": 37,
+      "readable": 29,
+      "obscured": 8,
+      "right_before_threshold": 27,
+      "accepted": 28,
+      "accepted_right": 27,
+      "accepted_wrong": 1,
+      "accepted_obscured": 0,
+      "rejected_readable": 1
+    },
+    "no_glare": {
+      "scenes": 107,
+      "readable": 89,
+      "obscured": 18,
+      "right_before_threshold": 86,
+      "accepted": 86,
+      "accepted_right": 85,
+      "accepted_wrong": 1,
+      "accepted_obscured": 0,
+      "rejected_readable": 3
+    }
+  },
+  "test": {
+    "pip_count": {
+      "scenes": 216,
+      "readable": 177,
+      "obscured": 39,
+      "right_before_threshold": 107,
+      "accepted": 204,
+      "accepted_right": 107,
+      "accepted_wrong": 97,
+      "accepted_obscured": 31,
+      "rejected_readable": 4
+    },
+    "model": {
+      "scenes": 216,
+      "readable": 177,
+      "obscured": 39,
+      "right_before_threshold": 147,
+      "accepted": 155,
+      "accepted_right": 134,
+      "accepted_wrong": 21,
+      "accepted_obscured": 0,
+      "rejected_readable": 22
+    },
+    "glare": {
+      "scenes": 159,
+      "readable": 131,
+      "obscured": 28,
+      "right_before_threshold": 105,
+      "accepted": 112,
+      "accepted_right": 95,
+      "accepted_wrong": 17,
+      "accepted_obscured": 0,
+      "rejected_readable": 19
+    },
+    "no_glare": {
+      "scenes": 57,
+      "readable": 46,
+      "obscured": 11,
+      "right_before_threshold": 42,
+      "accepted": 43,
+      "accepted_right": 39,
+      "accepted_wrong": 4,
+      "accepted_obscured": 0,
+      "rejected_readable": 3
+    }
+  },
+  "median_ms_in_memory": 10.923
+}
