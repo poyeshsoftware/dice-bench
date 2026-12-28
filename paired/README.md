@@ -96,3 +96,11 @@ A fresh source checkout contains tables, illustration crops and weights. Only th
 ## Reuse and scope
 
 Poyesh Software develops Boardgammon and maintains this AI-assisted experiment. Source and weights are [MIT](../LICENSE). The new synthetic images, masks, tables and this guide are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Suggested credit is “Paired Dice, paired background study 1.1, Poyesh Software, 2026” with a link to this release, the license and any changes. The licenses do not cover trademarks or linked games. This is an offline teaching and testing artifact. It is not a fairness certification or a reader for unsegmented camera images.
+
+## A decision report and a fixed input graph
+
+[Reproduce the cost comparison](decisions.qmd) with Quarto and a Python Jupyter kernel. Run `quarto render paired/decisions.qmd` from the checkout. The report uses only the prediction table and Python's standard library. Doubling a human review cost can reverse the preferred policy. The report keeps the test decisions fixed.
+
+For systems that do not accept a dynamic batch dimension, run `python paired/device.py paired exports` from the extracted [release](https://github.com/poyeshsoftware/dice-bench/releases/tag/v1.1.0). It creates one-crop.onnx, shape 1 × 151, and validation-features.npy, shape 864 × 151. An input is a feature vector from reader.features, not an image. Apply exactly the same preprocessor to each 128 × 128 crop. Run the device twice for a pair. Decline whenever either top class is obscured or the lower of the two maximum scores is below 0.94. Never quantize with the held-out test set.
+
+The export script compares both floating-point CPU graphs, including each class choice and every threshold decision. The 2,016 validation and test crops gave identical scores in our run. Quantization, latency and memory use need separate checks on the target device.

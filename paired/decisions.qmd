@@ -1,0 +1,130 @@
+---
+title: "The price of asking twice"
+subtitle: "How a dice reader trades coverage for fewer accepted errors"
+author: "Poyesh Software"
+format:
+  html:
+    toc: true
+    embed-resources: true
+    code-fold: true
+    code-tools: true
+jupyter: python3
+execute:
+  echo: true
+  warning: false
+---
+
+A volunteer has 432 rendered pictures of two visible dice. A reader can send any picture to the volunteer for checking. A wrong entry costs four units to trace and repair. Asking the volunteer to read one image costs one unit. What does it cost to reduce the number of wrong entries by 21?
+
+The interesting part of this question is who still gets an answer. We will reconstruct the decisions, match the scenes, then vary the cost of a wrong entry while keeping both readers frozen.
+
+## 1. Check what was counted
+
+Download [the prediction table](https://raw.githubusercontent.com/poyeshsoftware/dice-bench/v1.1.0/paired/predictions.csv). This notebook reads only that local file. Each group has two views, A and B. The table changes color between the views. The two dice do not change. Both colors were unseen in training. Each of the 36 ordered rolls occurs six times per color among fully visible test scenes.
+
+```{python}
+from pathlib import Path
+from collections import Counter, defaultdict
+from csv import DictReader
+
+folder = Path("paired") if Path("paired/predictions.csv").exists() else Path(".")
+with (folder / "predictions.csv").open(newline="", encoding="utf-8") as file:
+    rows = list(DictReader(file))
+
+def faces(row, prefix=""):
+    return tuple(sorted(row[prefix + side] for side in ("left", "right")))
+
+def decide(row):
+    pred = faces(row, "pred_")
+    if "obscured" in pred or float(row["score"]) < float(row["cutoff"]):
+        return "reject"
+    return "right" if pred == faces(row) else "wrong"
+
+assert len(rows) == 1728
+assert all(decide(r) == r["decision"] for r in rows)
+assert len({(r["model"], r["group"], r["view"]) for r in rows}) == len(rows)
+print(Counter(r["model"] for r in rows))
+```
+
+Why compare unordered pairs? A switch from 2–5 to 5–2 need not change the legal choices. A switch from 2–5 to 3–4 can change the legal choices. Both total seven. Work through the intermediate points in the [backgammon movement rules](https://boardgammon.com/backgammon/rules/) to see why a single blocked landing can make those rolls different.
+
+## 2. Split the denominator
+
+We keep every refusal in the coverage denominator. We remove refusals from the accepted-error denominator. A covered face has no valid numeric answer. A refusal on that image is appropriate and should not be counted as a correct transcription.
+
+```{python}
+def sample(name, hidden=False):
+    return [r for r in rows if r["model"] == name and
+            ("obscured" in faces(r)) == hidden]
+
+def risk(records):
+    c = Counter(map(decide, records))
+    accepted = c["right"] + c["wrong"]
+    rate = c["wrong"] / accepted if accepted else None
+    return c, accepted / len(records), rate
+
+for hidden in (False, True):
+    for name in ("original", "balanced", "background"):
+        c, coverage, error = risk(sample(name, hidden))
+        conditional = f"{error:.2%}" if error is not None else "undefined"
+        print(name, "covered" if hidden else "visible", dict(c),
+              f"coverage {coverage:.2%}, accepted error {conditional}")
+```
+
+The original reader accepts 369 visible views and the second accepts 326. At their own cutoffs they make 62 and 41 errors. Reporting only the two error counts hides the extra workload.
+
+## 3. Keep the two views together
+
+Compare the two predictions on each scene before counting changes. Read the transition from A to B across each printed row. A wrong prediction can change to another wrong prediction. A confidence change can move a correct raw prediction below the threshold.
+
+```{python}
+def compare(records):
+    pairs = defaultdict(dict)
+    for r in records:
+        pairs[r["group"]][r["view"]] = r
+    transitions, flips = Counter(), 0
+    for views in pairs.values():
+        assert set(views) == {"A", "B"}
+        a, b = views["A"], views["B"]
+        assert faces(a) == faces(b)
+        transitions[decide(a), decide(b)] += 1
+        flips += faces(a, "pred_") != faces(b, "pred_")
+    return transitions, flips, len(pairs)
+
+for name in ("original", "balanced"):
+    changes, flips, n = compare(sample(name))
+    print(name, flips, "raw changes out of", n)
+    print("A to B      right    wrong   reject")
+    for start in ("right","wrong","reject"):
+        print(f"{start:8}", *(f"{changes[start, end]:8}" for end in
+                             ("right","wrong","reject")))
+```
+
+Twenty-four original predictions and thirty-seven retrained predictions change their unordered labels. This experiment controls the table within a scene. It changes several things between models, including training size, occlusion mix and the operating point. It cannot isolate the effect of balancing.
+
+## 4. Price the trade
+
+```{python}
+old, new = (risk(sample(k))[0] for k in ("original", "balanced"))
+extra_checks = new["reject"] - old["reject"]
+avoided = old["wrong"] - new["wrong"]
+print("Break-even cost per error", round(extra_checks / avoided, 3))
+for cost in (1, 2, 3, 4, 8):
+    bills = [cost * c["wrong"] + c["reject"] for c in (old, new)]
+    print(cost, "per error, original and retrained costs", *bills)
+assert (extra_checks, avoided) == (43, 21)
+```
+
+The break-even point is 43/21 units. If repairs cost two checks, the original is cheaper by one unit. At four, the second is cheaper by 41. This calculation compares two fixed policies on the same images. Tuning new cutoffs with the evaluation rows would contaminate the test.
+
+## Try it yourself
+
+* Change the price to 5/2. The original costs 218, the second 208.5. The saving is 9.5.
+* Compare the two covered strata. Neither reader accepts any image. An error rate of zero would therefore be misleading.
+* Use the [local CSV explorer](https://poyeshsoftware.github.io/dice-bench/paired/) to save a filtered error file. Then count how many complete pairs remain. Why might filtering the two views separately change your question?
+
+## Reuse and limitations
+
+All inputs are synthetic. Scene IDs encode the answer through generator order. Use them only for grouping. No player telemetry or photographs are involved. A different camera, crop detector, lighting, or price for human attention needs its own evaluation.
+
+[Images, code and weights](https://github.com/poyeshsoftware/dice-bench/releases/tag/v1.1.0) · [Study protocol](https://github.com/poyeshsoftware/dice-bench/blob/v1.1.0/paired/protocol.md). Poyesh Software develops Boardgammon. This AI-assisted analysis uses CC BY 4.0 generated data and provides the text under the same license. Code is MIT.
