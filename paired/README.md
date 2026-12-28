@@ -107,3 +107,16 @@ The export script compares both floating-point CPU graphs, including each class 
 
 
 [Read the executed report](https://01a2bd70-489b-e66a-7477-f97ac9910bc5.share.connect.posit.cloud/) or [inspect the single-crop model in Edge Impulse](https://studio.edgeimpulse.com/public/1201810/latest). Edge Impulse estimates device resources. The ONNX comparison does not establish accuracy after conversion to quantized TensorFlow Lite or latency on real hardware.
+
+## When should the reader ask a person?
+
+The [Dash lab](cost_app.py) lets a class set the relative cost of a wrong entry, pick a threshold on validation data and inspect its consequences on a separate test set. It uses precomputed predictions. Nothing is trained in the browser.
+
+From this directory, in a fresh Python 3.12 environment, run `python -m pip install 'dash>=3,<5' plotly` and `python cost_app.py`. Open the local address it prints. Keep `validation.csv` and `predictions.csv` in the same folder. The first file holds aggregate counts for 51 cutoffs. The second includes all three models. The lab selects the balanced reader and checks that every scene has two distinct observations with identical ground truth. Reproduce the checks with `python -m unittest test_cost`.
+
+1. Set a wrong entry to four times the cost of a manual review. Find the lowest point on the blue validation curve. Ties go to the higher threshold.
+2. With two dice visible, open the CSV and count the decisions. Of 432 views, 285 are correct automatic entries, 41 are wrong and 106 require review. The cost is 41 × 4 + 106 = 270. Divide errors by 326 accepted views to get 12.6%. Dividing by 432 answers a different question.
+3. Switch to one die covered. The cutoff stays fixed. No automatic answer can be justified from the image, so even a lucky guess is an error. When zero readings are accepted the conditional error rate is undefined. The download now contains 144 rows.
+4. Sort by group and compare A with B. Both rows describe the same underlying roll. The interval calculation samples whole pairs, preserving that dependence. It holds training, cutoff and the costs fixed. It cannot describe uncertainty about a new camera or whether review actually costs one unit.
+
+Discuss the price of a forced choice before moving the slider. The exercise models a review as a correct final entry and charges a constant cost per mistake. Neither assumption is an observation about real players.
