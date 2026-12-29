@@ -12,6 +12,10 @@ A small, offline ONNX example for testing a surprisingly difficult decision. You
 
 This is a research baseline for **two centered synthetic crops**. It does not locate dice in a photograph. The data generator supplies boxes so that you can replace this assumption and measure detection separately. There is no evidence here of accuracy on a phone, a physical board, printed digits or nonstandard dice. Never use these predictions to settle a score or adjudicate a dispute.
 
+## Try a background-only control
+
+[A die reader that never sees the die](corner-audit.ipynb) uses NumPy and Pillow to ask whether a corner patch can identify an odd or even face. Render two views of each of 180 scenes, fit a four-cell count table and swap the colors on held-out scenes. The deliberately exposed shortcut disappears under a paired control. The exercise tests what the generator makes possible. It does not measure the trained reader or its official test performance.
+
 ## Run one prediction
 
 Use CPython 3.12. All inference happens locally. No accounts or GPU are needed.
